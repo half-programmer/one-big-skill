@@ -1,6 +1,16 @@
 # One Big Skill
 
-A small read-only Skill for public release and license evidence, built-in capability lookup, and MCP stdio configuration guidance.
+**Check a dependency before adopting it, or get the next check when a local MCP tool stops working.** One Big Skill gives coding and research agents a structured, source-backed result without writing to the repository or changing local configuration.
+
+**中文简介：** 查公开 GitHub 仓库的正式版本和默认分支许可证，查内置只读能力，或定位本地 MCP 的下一步检查。
+
+| When you'd use it | What you get |
+| --- | --- |
+| Evaluating or upgrading an open-source dependency | Latest stable release, default-branch SPDX license ID, GitHub source links, and check time |
+| A local MCP process started but did not initialize | A suggested next check and protocol source, not an automatic fix |
+| Deciding whether the skill fits the task | Two built-in capability cards, not a global skill search |
+
+Skill listing: [One Big Skill on Skills.sh](https://www.skills.sh/half-programmer/one-big-skill/one-big-skill).
 
 ## Install
 
