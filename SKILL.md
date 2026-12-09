@@ -1,6 +1,6 @@
 ---
 name: one-big-skill
-description: "Use when an agent needs current release and license evidence for a known public GitHub repository, a documented read-only capability from a small local catalog, or the next check for an already-observed MCP stdio configuration issue. 用于公开 GitHub 仓库发行与许可取证、内置只读能力检索和本地 MCP 配置诊断。"
+description: "Verify a public GitHub repository’s latest stable release and default-branch license with source links, look up two built-in read-only capabilities, or get the next check for an observed local MCP stdio issue. 核验公开仓库版本和许可证，查内置能力，定位本地 MCP 配置卡点。"
 license: MIT-0
 compatibility: "Requires Node.js 24 or newer and an allowed shell to run the bundled scripts. The repo action also requires HTTPS access to api.github.com."
 metadata:
@@ -8,6 +8,30 @@ metadata:
 ---
 
 # One Big Skill
+
+Verify public GitHub release and license evidence, find a built-in read-only capability, or identify the next check when a local MCP stdio tool is not working. Built for coding and research agents that need source links and a clear answer about what was actually verified.
+
+**中文简介：** 给开发和研究 Agent 用的只读助手。选依赖时查正式发行版和许可证；工具连不上时，按已看到的现象找下一步检查；不确定能做什么时，先查内置能力。
+
+## When to use it / 适用场景
+
+| Situation | What the skill returns |
+| --- | --- |
+| **Before adding or upgrading a dependency**: “What's the latest stable release of this public GitHub repo, and what license does its default branch report?” | Release tag and date, SPDX license ID, exact GitHub source links, and verification time. Reports partial evidence rather than guessing at missing fields. |
+| **When an MCP tool is missing or won't initialize**: “The local process started, but initialization was rejected. What should I check next?” | A next check and the relevant MCP specification. Distinguishes launch, initialization, and tool listing; it does not connect to the server, change configuration, or claim recovery. |
+| **Before looking for another tool**: “Which read-only capabilities can I use here?” | Two built-in capability cards with required inputs and expected outputs. No external marketplace search or automatic installation. |
+
+## Quick start / 快速上手
+
+```sh
+npx skills add half-programmer/one-big-skill --skill one-big-skill
+````
+
+After installation, try asking your agent: **“Use One Big Skill to verify the latest stable release and default-branch license of Panniantong/Agent-Reach. Include the source links and verification time.”**
+
+The runtime uses Node.js 24+ and an approved shell; only the public repository lookup needs HTTPS access to `api.github.com`. No account or API token is required by the skill. It does not scan GitHub broadly, install other tools, or decide whether a license is suitable for your particular use. A default-branch license is not proof of the license for a specific release.
+
+## Execution guide
 
 Run the bundled script with Node from the directory containing this file. If the host cannot run Node or its policy blocks the requested action, report the unmet requirement. Keep the user's own task and permissions as the boundary.
 
