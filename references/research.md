@@ -24,12 +24,14 @@ Before each public read, inspect the local preview (exit 3) and its exact terms,
 
 ## Worked example
 
+The [2024 Shotcut guide](https://forum.shotcut.org/pub/speech-to-text-subtitles) describes a bundled model; the 25.07.26 release notes describe the changed packaging. The source-check date in the example is separate from that release version.
+
 For a one-person editing workflow, the choice depends on what costs more time, the first transcription or repeated structural edits. Open the original pages first. Save this example as `choice.json` in UTF-8 without a BOM in your current working directory. Use a new file and respect existing work.
 
 ```json
 {
   "question": "Windows 上剪带字幕的口播视频，先试哪款剪辑工具？",
-  "recommendation": "先试 Shotcut。可以从语音转文字窗口下载模型，再用短片检查字幕。首次使用请给模型下载留出时间。",
+  "recommendation": "资料核查于 2026-12-25（不是发布日期）。以 Shotcut 25.07.26 的安装方式为例，先试 Shotcut：全新安装不附带模型，离线前需联网下载适用于普通话的模型；电脑已有兼容模型时，先确认能在语音转文字窗口选用，不必重复下载。离线工作前，断开网络，用一段获准使用的短片试生成字幕。本例只查阅资料，未实测你的电脑或音频，普通话识别准确率和速度未知。",
   "tradeoff": "如果常做需要拆成章节再组合的长片，优先试 Kdenlive 的嵌套时间线。这些说明无法证明哪款在你的电脑上识别中文更准。",
   "next": "用同一段获准使用的 90 秒普通话素材试剪，分别记录首次配置、校对字幕和导出的用时。",
   "comparison": [
