@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
-import { keyword, discover } from './catalog.mjs'
+import { keyword, searchPlan, collect } from './catalog.mjs'
 import { createFile, folder, localBytes } from './local.mjs'
-import { version, digest, requireThat, failure, safeCode } from './net.mjs'
+import { version, digest, requireThat, failure, safeCode, publicReview } from './net.mjs'
 import { localMethod } from './skill.mjs'
-import { publicUrl, readSource } from './reach.mjs'
+import { publicUrl, readDecisionPages } from './reach.mjs'
 
 const base='one-big-skill-runs'
 const sections={web:'Reference pages',papers:'Papers and publications',community:'Community discussions'}
@@ -45,13 +45,18 @@ function status(dir,job,n) {
   return {...receipt,status:match?receipt.status:'changed',task_completed:match && receipt.status==='verified'}
 }
 
-async function section(dir,job,k,attempt,options) {
+function planSection(dir,job,k,attempt) {
   const saveAs=k+'-'+attempt+'.json'
-  if (existsSync(join(dir,saveAs))) return load(dir,saveAs)
+  if (dir && existsSync(join(dir,saveAs))) return {plan:[],ready:load(dir,saveAs)}
   const old=attempt===2?load(dir,k+'-1.json'):null
   const failed=old?.providers.filter(p=>p.error).map(p=>p.id)
-  if (old && !failed.length) return old
-  const value=await discover(k,job.query,{...options,providers:failed})
+  if (old && !failed.length) return {plan:[],ready:old}
+  return {plan:searchPlan(k,job.query,failed??'all'),old,saveAs}
+}
+
+async function section(dir,k,{plan,ready,old,saveAs},fetcher,signal) {
+  if (ready) return ready
+  const value=await collect(k,plan,fetcher,signal)
   const merged={
     candidates:[...(old?.candidates??[]),...value.candidates],
     providers:[...(old?.providers.filter(p=>!p.error)??[]),...value.providers]
@@ -81,16 +86,15 @@ function claim(dir) {
   throw failure('RUN_LOCKED')
 }
 
-export async function workflow(action,value,{cwd=process.cwd(),fetcher}={}) {
+export async function workflow(action,value,{cwd=process.cwd(),fetcher,approval}={}) {
   requireThat(['brief','status','resume'].includes(action),'INVALID_ACTION')
   const fresh=action==='brief'
   if(fresh) keyword(value)
   const id=fresh?randomUUID():value
   requireThat(typeof id==='string' && /^[a-f0-9-]{36}$/.test(id),'INVALID_RUN_ID')
-  const dir=folder(folder(cwd,base,fresh),id,fresh)
-  if (fresh) store(dir,'request.json',{version,run_id:id,query:value,created_at:new Date().toISOString()})
-  const job=load(dir,'request.json')
-  requireThat(job.version===version && job.run_id===id,'RUN_MISMATCH')
+  let dir=fresh?null:folder(folder(cwd,base),id)
+  const job=fresh?{version,run_id:id,query:value,created_at:new Date().toISOString()}:load(dir,'request.json')
+  requireThat((job.version===version || (action==='status' && job.version==='3.0.0')) && job.run_id===id,'RUN_MISMATCH')
   if (job.kind==='decision') {
     requireThat(action==='status','CHECK_SOURCES_AGAIN')
     return status(dir,job,1)
@@ -99,19 +103,33 @@ export async function workflow(action,value,{cwd=process.cwd(),fetcher}={}) {
     const n=delivered(dir,2)?2:delivered(dir,1)?1:0
     return n?status(dir,job,n):{run_id:id,status:'interrupted',task_completed:false}
   }
+  keyword(job.query)
+  let attempt=1
+  if (!fresh && delivered(dir,1)) {
+    const previous=status(dir,job,delivered(dir,2)?2:1)
+    requireThat(previous.status!=='changed','ARTIFACT_CHANGED')
+    if(previous.status==='verified') return previous
+    requireThat(previous.can_resume,'ATTEMPT_LIMIT')
+    requireThat(!previous.retry_after || Date.parse(previous.retry_after)<=Date.now(),'PLEASE_WAIT')
+    attempt=2
+  }
+  const partsToRead=()=>groups.map(k=>planSection(dir,job,k,attempt))
+  const work=partsToRead()
+  const urls=work.flatMap(w=>w.plan.map(r=>r.url))
+  if (urls.length) {
+    const preview=publicReview(action,{query:job.query,...(fresh?{}:{run_id:id,attempt})},urls,approval)
+    if (preview) return preview
+  }
+  if (fresh) {
+    dir=folder(folder(cwd,base,true),id,true)
+    store(dir,'request.json',job)
+  }
   const lock=claim(dir)
   try {
-    let attempt=1
-    if (delivered(dir,1)) {
-      const previous=status(dir,job,delivered(dir,2)?2:1)
-      requireThat(previous.status!=='changed','ARTIFACT_CHANGED')
-      if(previous.status==='verified') return previous
-      requireThat(previous.can_resume,'ATTEMPT_LIMIT')
-      requireThat(!previous.retry_after || Date.parse(previous.retry_after)<=Date.now(),'PLEASE_WAIT')
-      attempt=2
-    }
+    requireThat(!delivered(dir,attempt) && JSON.stringify(load(dir,'request.json'))===JSON.stringify(job) &&
+      JSON.stringify(partsToRead())===JSON.stringify(work),'RUN_MISMATCH')
     const signal=AbortSignal.timeout(24000)
-    const done=await Promise.allSettled(groups.map(k=>section(dir,job,k,attempt,{fetcher,signal})))
+    const done=await Promise.allSettled(groups.map((k,i)=>section(dir,k,work[i],fetcher??fetch,signal)))
     if(done.some(v=>v.status==='rejected')) throw done.find(v=>v.status==='rejected').reason
     const parts=Object.fromEntries(groups.map((k,i)=>[k,done[i].value]))
     const body=render(job,parts)
@@ -146,7 +164,7 @@ function comparison(rows) {
 }
 
 // The host decides what the sources mean. Only the supplied public URLs leave this process.
-export async function decision(input,{cwd=process.cwd(),transport}={}) {
+export async function decision(input,{cwd=process.cwd(),transport,approval}={}) {
   requireThat(typeof input==='string' && /^[\p{L}\p{N}_-][\p{L}\p{N} _.-]{0,100}\.json$/iu.test(input),'INVALID_REQUEST_FILE')
   const data=load(cwd,input)
   requireThat(line(data?.question,3,180) && ['recommendation','tradeoff','next'].every(k=>line(data[k],3,500)) &&
@@ -159,14 +177,18 @@ export async function decision(input,{cwd=process.cwd(),transport}={}) {
   })
   requireThat(new Set(refs).size===refs.length,'DUPLICATE_SOURCE')
   const normalized=s=>s.toLowerCase().replace(/\s+/g,' ').trim()
-  const sources=await Promise.all(refs.map(async(url,index)=>{
+  const input_sha256=digest(JSON.stringify(data))
+  const checked=await readDecisionPages(refs,input_sha256,{transport,approval})
+  if (checked.status==='preview') return checked
+  const sources=refs.map((url,index)=>{
     try {
-      const read=await readSource(url,{transport})
+      if (checked[index].status==='rejected') throw checked[index].reason
+      const read=checked[index].value
       const anchor=normalized(data.sources[index].match)
       requireThat(normalized(read.content).includes(anchor),'FRAGMENT_NOT_FOUND')
       return {url,content_sha256:read.content_sha256,match_sha256:digest(anchor),observed_at:new Date().toISOString()}
     } catch (e) {return {url,error:safeCode(e)}}
-  }))
+  })
   if (sources.some(s=>s.error)) return {status:'incomplete',task_completed:false,sources}
   const zh=/\p{Script=Han}/u.test(data.question)
   const sections=zh?['建议','取舍','依据','下一步','已校验原文片段与文件。解读和建议由撰写者负责。']:
@@ -177,7 +199,7 @@ export async function decision(input,{cwd=process.cwd(),transport}={}) {
     '','## '+sections[3],'',display(data.next),'','---','',sections[4],''].join('\n')
   const run_id=randomUUID()
   const dir=folder(folder(cwd,base,true),run_id,true)
-  store(dir,'request.json',{version,kind:'decision',run_id,input_sha256:digest(JSON.stringify(data))})
+  store(dir,'request.json',{version,kind:'decision',run_id,input_sha256})
   createFile(dir,'decision.md',body)
   store(dir,'receipt-1.json',{version,task_id:'sourced_decision',run_id,file:file(run_id,'decision.md'),
     sha256:digest(body),status:'verified',verification:'source_fragments_and_file',method,sources,can_resume:false})

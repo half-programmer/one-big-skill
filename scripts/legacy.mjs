@@ -1,5 +1,5 @@
 import { resolve as classify } from './diagnostics.mjs'
-import { version, sensitive, retryHint, readBytes } from './net.mjs'
+import { version, sensitive, retryHint, readBytes, publicReview } from './net.mjs'
 
 const maxBytes = 512 * 1024
 const gitHubApi = 'https://api.github.com/repos/'
@@ -100,8 +100,11 @@ async function readComponent(repo, suffix, decode, fetcher, signal) {
   }
 }
 
-export async function readRepoEvidence(value, fetcher = fetch) {
+export async function readRepoEvidence(value, fetcher, approval) {
   const repository = repositoryName(value)
+  const preview = publicReview('repo', {repository}, ['releases/latest','license'].map(path=>gitHubApi+repository+'/'+path), approval)
+  if (preview) return preview
+  fetcher ??= fetch
   const signal = AbortSignal.timeout(8_000)
   const [release, license] = await Promise.all([
     readComponent(repository, 'releases/latest', releaseResult, fetcher, signal),

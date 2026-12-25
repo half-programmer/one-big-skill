@@ -1,4 +1,4 @@
 interface:
   display_name: "One Big Skill"
-  short_description: "Find and use skills, connect tools and verify results"
-  default_prompt: "Use $one-big-skill to find the right capabilities, complete my task, and verify the result."
+  short_description: "Find Skills, check sources and verify the result"
+  default_prompt: "Use $one-big-skill to review relevant methods, use authorized tools and verify my result."

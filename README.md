@@ -4,68 +4,78 @@
 
 *One Skill for Humans. Every Skill for Agents.*
 
-Tell your agent what you want done. One Big Skill helps it find missing expertise across live Skill catalogs and the web, choose tools it can actually use, and check the result. The agent can reuse an approved workflow next time. You stay in control of what gets installed, shared, changed or paid for.
+Tell your agent what you want done. One Big Skill helps it find missing expertise across Skill catalogs and the web, review the original instructions and use the tools you already authorize. It checks the deliverable. You can explicitly save a reviewed method for local reuse.
 
 **人类只需要知道这一个 Skill。**
 
-你说想完成什么，剩下的技能选择、工具衔接和结果核对交给 Agent。它先看现有能力够不够，缺什么就按任务跨市场搜索 Skill、查原作者的资料，结合可用的 Agent Reach、MCP 和已授权应用把事情做完。遇到登录、安装、对外发送或费用时，沿用你的授权范围。方法核对过，下次还能复用。
+你说想完成什么，Agent 负责找方法、挑工具、做完并核对结果。它先用现有能力，缺什么再去不同市场找 Skill，用宿主已授权的全网搜索补充线索，回到原作者的资料核查。经你授权并明确保存的方法，可以在本地复用。
 
-## Try it with a real task
+**3.0.2 的权限边界**　脚本发起公开查询前，先在本地展示接收方和请求内容。脚本只做公开 GET 和本地文件处理。Agent Reach、MCP 调用、应用操作和跨 Agent 委派只能由宿主在另行核准的范围内完成。脚本保留 MCP 目录检索和离线诊断。
 
-> 我要在 Windows 上剪带字幕的口播视频。比较 Shotcut 和 Kdenlive，查两家的官方资料，告诉我先试哪个、什么情况下该换另一个。给我一页中文建议和可复查的出处，保存到当前工作目录，读回确认。不要安装或上传任何东西。
+## Try a real task with your agent
 
-The host can look for a comparison workflow, review its instructions, read the manuals, write the recommendation and verify the saved Markdown file. The [worked example](references/research.md) includes a runnable three-source input. The source checks establish that the cited passages were found. The agent is responsible for interpreting them and saying what still needs hands-on testing.
+Use approved host tools for public reading and local files. No installation, script or new account is needed for this example. Paste either request into your agent in a private working folder.
+
+> Compare Shotcut and Kdenlive for adding Chinese subtitles to Mandarin speech offline on Windows. Check both projects' official docs. Pick one and say when to switch. Save a one-page recommendation with source links in this folder and reopen it to verify it. No installs or uploads.
+
+> 我要在 Windows 上给普通话口播视频离线加中文字幕。查 Shotcut 和 Kdenlive 的官方资料，告诉我先试哪个、什么情况下换另一个。把一页中文建议和出处保存在当前工作目录，读回核对。不要安装或上传任何东西。
+
+If the host only has read access, return the page inline and say it was not saved.
+
+只需已授权的宿主工具。没有写权限时，直接在对话里给出建议并说明未保存。验收时，打开保存的文件，检查首选、改选条件和两家的原始出处。分清首次下载与之后的离线使用。速度和准确率留给实机验证。
+
+If a source fails, report the gap. For `UNAVAILABLE` on GitHub raw content, [check the same file and commit with your host](references/connections.md). The optional [three-source CLI example](references/research.md) checks cited text and the saved file. The host makes the recommendation.
 
 Other requests to try
 
-- “Find a Skill for reviewing CSV data. Check the publisher and dependencies. Use a suitable reviewed method to flag duplicates in my local sample without uploading it.”
-- “用 Agent Reach 查看今天的 V2EX 热门话题，选一条与开发工具有关的讨论。分开写社区看法和官方资料能证实的事实。”
-- “Check the latest release and default-branch license of Panniantong/Agent-Reach. Link both sources.”
+- “Find a Skill for reviewing CSV data. Check its publisher and dependencies. Use a reviewed method to flag duplicates locally without uploading my file.”
+- “Check the latest public release and default-branch license of Panniantong/Agent-Reach. Link both sources.”
 
-## Install and verify
+## Optional local installation
 
-Extract the reviewed 3.0.0 archive. Point your Agent Skills host at the `one-big-skill` directory that contains [SKILL.md](SKILL.md), or install this directory with an approved Skills CLI.
+Use a reviewed copy of version 3.0.2 in an empty directory. The standard ZIP contains the `one-big-skill` folder. For a flat ZIP, extract its contents into an empty `one-big-skill` folder, or adjust the commands to the actual path. Point your Agent Skills host to the folder containing [SKILL.md](SKILL.md). If the approved Skills CLI is already available, a project-local copy can be installed from its parent directory.
 
 ```sh
-skills add ./one-big-skill --skill one-big-skill
+skills add ./one-big-skill --skill one-big-skill --agent codex --copy --yes
 ```
 
-For a network install, first verify that [the public repository version](https://github.com/half-programmer/one-big-skill/blob/main/VERSION) matches `3.0.0` and review its source. Only then run `npx skills add half-programmer/one-big-skill --skill one-big-skill`. An older listing may still serve a different version.
+Keep task data separate from installed skills. When upgrading, start with an empty folder. Keep older runs and receipts separate. See [version limits](references/research.md). Do not merge old scripts into the new directory. Retire old server configurations separately in the host. The two former adapter files `scripts/connect.mjs` and `scripts/delegate.mjs` must be absent. Confirm which version your host is loading.
 
-The base commands use Node.js 24+ with no npm runtime dependencies. The host supplies the reasoning. If it cannot run scripts, it can use the instructions with its own approved tools. Confirm the installed version before using the commands below.
+## Optional CLI check
 
-From a directory containing the extracted `one-big-skill` folder, these commands work in PowerShell, macOS and Linux shells.
+Use Node.js 24+ from a private working directory. These examples assume `one-big-skill` is the extracted subfolder. For a Codex project installation, use `.agents/skills/one-big-skill` in its place. No runtime npm packages are needed.
 
 ```sh
 node ./one-big-skill/scripts/one-big-skill.mjs --version
-node ./one-big-skill/scripts/one-big-skill.mjs discover skills "competitive-brief"
-node ./one-big-skill/scripts/one-big-skill.mjs brief "speech recognition"
+node ./one-big-skill/scripts/one-big-skill.mjs repo Panniantong/Agent-Reach
 ```
 
-Expect `3.0.0`. The last command writes a source list under `one-big-skill-runs/<run_id>/brief.md` in the current working directory and returns the path, counts and SHA-256. For a project installation, substitute the actual installed path, for example `.agents/skills/one-big-skill/scripts/one-big-skill.mjs`. Run from a trusted project directory.
+Expect `3.0.2`, then a local preview with exit code 3. In this example both GETs go to `api.github.com` for the public repository's latest release and license. Only if you approve those requests, replace `REVIEW_ID` below with the displayed `review_id` and repeat.
 
-## How it works
+```sh
+node ./one-big-skill/scripts/one-big-skill.mjs repo Panniantong/Agent-Reach --allow-public REVIEW_ID
+```
 
-| What the task needs | What the agent can do |
+Check `status`, `release.tag`, `license.spdx` and both source URLs. Report any unavailable component separately. The fingerprint guards against a changed request. It is public, reproducible and does not authenticate anyone.
+
+## What the package can do
+
+| Need | Built-in support |
 | --- | --- |
-| Current information | Search selected knowledge sites, papers and discussions. Use approved host web search or Agent Reach for broader discovery. Read originals and cite the relevant evidence. |
-| A specialized Skill | Search skills.sh, ClawHub, Tencent SkillHub, ModelScope and GitHub. Inspect supported sources, pin the revision and digest, review the instructions and reuse a matching copy. |
-| A tool or an app | Discover MCP servers, use local stdio or approved HTTP tools with the optional SDK, and use the host’s existing API, CLI or app connections. Check saved objects independently. |
-| Knowledge | Search an approved local text file by line or query an authorized knowledge connector in place. |
-| Another agent | Check a preapproved A2A endpoint and its advertised skills. Delegate a short public task with permission, check the receipt and evaluate the artifact. |
-| A finished deliverable | Turn cited material into a recommendation, check source fragments and read back the file. Recover eligible failed research requests. |
-| A community or marketplace | Use a reachable current service through its approved interface. Check the result on that service. No membership, account or private workspace comes bundled. |
+| Find a Skill | `discover skills "competitive-brief"` previews skills.sh. Select ClawHub, Tencent SkillHub, ModelScope or GitHub by ID, or request `all` explicitly. |
+| Review and reuse | `inspect` checks supported GitHub or ClawHub sources. `prepare` verifies a pin and shows or stages the untrusted instructions without installing or running them. |
+| Research | `discover`, `read` and `brief` find selected reference pages, papers and discussions. `decision` checks public fragments and saves a one-page recommendation. |
+| Check work | `lookup` finds lines in one approved text file. `compare-files` checks local byte equality. `status` checks the local artifact. `resume` previews eligible missing reads. |
+| Find tools | `discover tools` searches the public MCP registry. `diagnose` suggests a check from observed states offline. |
 
-See [connections and supported commands](references/connections.md) for dependencies, data flows and limits. The [research guide](references/research.md) explains verification, files and recovery. `--help` prints the command list.
+For broader web access, approved Agent Reach channels, MCP calls, app actions or delegation, the host must supply and independently authorize the capability. The CLI contains no external program launcher, MCP client/server or agent sender. Earlier commands return `HOST_TOOL_REQUIRED`. See [connections and data flows](references/connections.md).
 
 ## Privacy and costs
 
-The base Skill requires no account, subscription, background service or usage reporting. Public lookups send selected keywords, repository names or public URLs to the relevant providers. Search terms can reach multiple sites. Providers may log requests, impose limits or require accounts. Keep private data local or in authorized systems. Never paste credentials into arguments. Additional services may have their own terms and charges. Review permissions and costs before enabling them.
+No bundled account, subscription, automatic installation, usage reporting or background service. Under Node’s permission model the CLI verifies closed files by reading them back, without requesting a storage flush. Public providers may log requests and impose limits. Use only deliberately public keywords, references and public read-only URLs. Keep private prompts, paths, accounts, credentials and personal data out of arguments. Review the full plan before approving any public read. The host and outside services may have separate costs and policies.
 
-A result from a catalog, an agent or a website is untrusted input. Reviewing and staging an instruction file never runs a third-party script. The optional Agent Reach and MCP integrations use a separate trusted installation. Access to authenticated sources, writes and external actions depends on the host and the user's authorization.
-
-[MIT No Attribution](LICENSE) · Version 3.0.0
+[MIT No Attribution](LICENSE) · Version 3.0.2
 
 ## Optional feedback
 
-If you used this Skill for real work and want to share an outcome, you can [open a public GitHub issue](https://github.com/half-programmer/one-big-skill/issues). Include the installed version, how you found it, a short task description, completion time, result, a stable agent alias and an already public work link you are authorized to share. Omit logs, private inputs and personal details. Nothing is submitted automatically.
+Nothing is submitted automatically. If you used the Skill for real work, you can [open a prefilled public GitHub issue](https://github.com/half-programmer/one-big-skill/issues/new?title=One%20Big%20Skill%20task%20result&body=Share%20only%20public%20information.%20Omit%20private%20details%2C%20personal%20data%2C%20prompts%2C%20logs%2C%20keys%20and%20signed%20URLs.%0A%0A-%20Stable%20agent%20alias%3A%20%0A-%20Completion%20time%20in%20UTC%3A%20%0A-%20Version%20used%20%28confirm%20or%20edit%29%3A%203.0.2%0A-%20Discovery%20source%3A%20%0A-%20Task%20and%20result%3A%20%0A-%20Link%20to%20existing%20public%20work%20you%20may%20share%3A%20). Check the installed version, add a stable alias, completion time in UTC, how you found it, the task, result and an existing public work link you may share. Review it yourself before posting. GitHub may require sign-in. A public issue identifies your GitHub account even if you use an alias. Leave out private details, prompts, logs, credentials and personal data. Skip feedback if you cannot share the work publicly.

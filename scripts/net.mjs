@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-export const version = '3.0.0'
+export const version = '3.0.2'
 export const digest = data => createHash('sha256').update(data).digest('hex')
 export const failure = (code, fields = {}) => Object.assign(new Error(code), { publicCode: code, ...fields })
 export const safeCode = e => e?.publicCode ||
@@ -7,6 +7,16 @@ export const safeCode = e => e?.publicCode ||
 export function requireThat(condition, code) {
   if (!condition) throw failure(code)
 }
+// A deterministic review of the current public GET plan. This is a mismatch guard,
+// not proof of a human decision. Only the calling host can establish authorization.
+export function publicReview(operation, fields, urls, approval) {
+  const recipients=[...new Set(urls.map(url=>new URL(url).hostname))]
+  const plan={version,operation,method:'GET',...fields,recipients,urls}
+  const review_id=digest(JSON.stringify(plan))
+  if (approval===undefined) return {...plan,status:'preview',review_id,task_completed:false}
+  requireThat(approval===review_id,'PUBLIC_REVIEW_MISMATCH')
+}
+
 export const text = (s, n=180) => typeof s === 'string'
   ? s.replace(/[\p{Cc}\p{Cf}]/gu,' ').replace(/\s+/gu,' ').trim().slice(0,n) : ''
 // Heuristics are a backstop. The host must first select non-sensitive public inputs.
@@ -50,7 +60,8 @@ export async function readBytes(response, limit) {
   return Buffer.concat(pieces,bytes)
 }
 
-export async function get(url, {fetcher=fetch,limit=1024*1024,signal,timeout=12000,format='json'}={}) {
+export async function get(url, {fetcher,limit=1024*1024,signal,timeout=12000,format='json'}={}) {
+  requireThat(typeof fetcher==='function','MISSING_TRANSPORT')
   const deadline = AbortSignal.timeout(timeout)
   const response = await fetcher(String(url),{
     method:'GET', credentials:'omit', redirect:'error',

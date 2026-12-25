@@ -1,4 +1,4 @@
-import { sensitive, get, text, slug, repo, requireThat, safeCode } from './net.mjs'
+import { sensitive, get, text, slug, repo, requireThat, safeCode, publicReview } from './net.mjs'
 
 function fromGitHub(source, name) {
   if (!repo(source) || !slug(name)) return
@@ -85,16 +85,31 @@ const sources = {
   }
 }
 
-export async function discover(kind, query, {providers,fetcher,signal}={}) {
+export function searchPlan(kind,query,providers) {
   keyword(query)
-  requireThat(providers===undefined || (Array.isArray(providers) && providers.length<=5 && providers.every(p=>typeof p==='string')), 'INVALID_PROVIDER')
-  const selected = providers ? [...new Set(providers)] : Object.keys(sources).filter(k=>sources[k].kind===kind)
-  requireThat(selected.length && selected.every(k=>Object.hasOwn(sources,k) && sources[k].kind===kind),'INVALID_PROVIDER')
+  const group=Object.keys(sources).filter(k=>sources[k].kind===kind)
+  requireThat(providers===undefined || providers==='all' ||
+    (Array.isArray(providers) && providers.length<=5 && providers.every(p=>typeof p==='string')), 'INVALID_PROVIDER')
+  const selected=providers===undefined?group.slice(0,1):providers==='all'?group:[...new Set(providers)]
+  requireThat(selected.length && selected.every(k=>group.includes(k)),'INVALID_PROVIDER')
+  return selected.map(id=>({id,url:sources[id].url(encodeURIComponent(query))}))
+}
+
+export async function discover(kind,query,{providers,fetcher,signal,approval}={}) {
+  const plan=searchPlan(kind,query,providers)
+  const preview=publicReview('discover',{kind,query},plan.map(r=>r.url),approval)
+  if (preview) return preview
+  return collect(kind,plan,fetcher??fetch,signal)
+}
+
+// Takes a reviewed plan and an explicit transport. Only catalog URLs are supported.
+export async function collect(kind,plan,fetcher,signal) {
   const candidates = new Map()
-  const responses = await Promise.all(selected.map(async id=>{
+  const responses = await Promise.all(plan.map(async ({id,url})=>{
     const src=sources[id]
     try {
-      const rows=src.list(await get(src.url(encodeURIComponent(query)),{fetcher,signal}))
+      requireThat(new URL(src.url('')).origin===new URL(url).origin && src.kind===kind,'INVALID_PROVIDER')
+      const rows=src.list(await get(url,{fetcher,signal}))
       requireThat(Array.isArray(rows),'INVALID_RESPONSE')
       const hits=rows.slice(0,10).filter(x=>x && typeof x==='object').map(src.map).filter(Boolean).slice(0,5)
       return { id, hits }
@@ -109,7 +124,7 @@ export async function discover(kind, query, {providers,fetcher,signal}={}) {
     candidates.set(key,entry)
   }
   const failures=responses.filter(p=>p.error).length
-  const status=failures===selected.length?'unavailable':failures?'partial':candidates.size?'matches':'no_match'
-  return {kind,status,task_completed:false,providers:responses.map(({hits,...p})=>({...p,count:hits.length})),
+  const status=failures===plan.length?'unavailable':failures?'partial':candidates.size?'matches':'no_match'
+  return {kind,status,task_completed:false,untrusted:true,providers:responses.map(({hits,...p})=>({...p,count:hits.length})),
     candidates:[...candidates.values()]}
 }
