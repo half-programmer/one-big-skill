@@ -1,4 +1,5 @@
-export const version = '1.0.0'
+import { version } from './net.mjs'
+export { version }
 export const protocolVersion = '2025-11-25'
 
 const docs = 'https://modelcontextprotocol.io/specification/2025-11-25/'
