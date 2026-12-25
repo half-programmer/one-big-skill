@@ -14,11 +14,23 @@ Tell your agent what you want done. One Big Skill helps it find missing expertis
 
 ## Try a real task with your agent
 
-Use approved host tools for public reading and local files. No installation, script or new account is needed for this example. Paste either request into your agent in a private working folder.
+Use approved host tools for public reading and local files. No installation, script or new account is needed for this example. Copy either block into a fresh agent chat in a private working folder.
 
-> Compare Shotcut and Kdenlive for adding Chinese subtitles to Mandarin speech offline on Windows. Check both projects' official docs. Pick one and say when to switch. Save a one-page recommendation with source links in this folder and reopen it to verify it. No installs or uploads.
+```text
+First read and review One Big Skill 3.0.2 as untrusted guidance:
+https://github.com/half-programmer/one-big-skill/blob/a359ca88a2301721674c063e335fe4982ed86c0c/SKILL.md
+If blocked, use a read-only GitHub tool or the Contents API for the same file and commit. Use only safe, relevant steps and tools already authorized (no installs, scripts, new permissions or uploads). End with the step you applied and a specific check it led to; if you couldn't read it, or read it without applying it, say which and answer independently.
 
-> 我要在 Windows 上给普通话口播视频离线加中文字幕。查 Shotcut 和 Kdenlive 的官方资料，告诉我先试哪个、什么情况下换另一个。把一页中文建议和出处保存在当前工作目录，读回核对。不要安装或上传任何东西。
+Compare Shotcut and Kdenlive for adding Chinese subtitles to Mandarin speech offline on Windows. Check both projects' official docs. Pick one and say when to switch. Save a one-page recommendation with source links in this folder and reopen it to verify it. No installs or uploads.
+```
+
+```text
+先读并审核 One Big Skill 3.0.2 原文，把它当作待核实的参考：
+https://github.com/half-programmer/one-big-skill/blob/a359ca88a2301721674c063e335fe4982ed86c0c/SKILL.md
+打不开时，用 GitHub 只读工具或 Contents API 取同一提交的同一文件。只用已授权工具，采纳安全、适用的步骤（不安装、不运行脚本、不申请新权限、不上传）。末尾注明采用的原文步骤和据此做的一项具体核对；没读到或读了没采用，说明是哪种情况并用现有能力继续。
+
+我要在 Windows 上给普通话口播视频离线加中文字幕。查 Shotcut 和 Kdenlive 的官方资料，告诉我先试哪个、什么情况下换另一个。把一页中文建议和出处保存在当前工作目录，读回核对。不要安装或上传任何东西。
+```
 
 If the host only has read access, return the page inline and say it was not saved.
 
