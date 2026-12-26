@@ -24,17 +24,19 @@ Before each public read, inspect the local preview (exit 3) and its exact terms,
 
 ## Worked example
 
+The [2024 Shotcut guide](https://forum.shotcut.org/pub/speech-to-text-subtitles) describes a bundled model; the 25.07.26 release notes describe the changed packaging. The source-check date in the example is separate from that release version. The [January 2026 project forum reply](https://forum.shotcut.org/t/the-language-model-cannot-be-downloaded/50846/4) also describes selecting a local GGML model file. The [September 2026 release](https://shotcut.org/blog/new-release-26.9.27/) fixes download security issues; the [official download page](https://shotcut.org/download/) listed 26.11.15 on December 26. The 25.07.26 note is historical packaging context, not a recommendation to download through that older release.
+
 For a one-person editing workflow, the choice depends on what costs more time, the first transcription or repeated structural edits. Open the original pages first. Save this example as `choice.json` in UTF-8 without a BOM in your current working directory. Use a new file and respect existing work.
 
 ```json
 {
   "question": "Windows 上剪带字幕的口播视频，先试哪款剪辑工具？",
-  "recommendation": "先试 Shotcut。可以从语音转文字窗口下载模型，再用短片检查字幕。首次使用请给模型下载留出时间。",
+  "recommendation": "资料核查于 2026-12-25 至 2026-12-26（不是发布日期）。Shotcut 25.07.26 仅说明安装包不再附带模型，并非当前下载建议。先试 Shotcut：检查本机能否选用适用于普通话的兼容模型；若没有，可离线前拷入兼容模型，若需通过 Shotcut 下载，先更新到官方最新版（核查时为 26.11.15；下载安全问题已在 26.9.27 修复），再下载。断网后用一段获准使用的短片试生成字幕。本例只查阅资料，未实测你的电脑或音频，普通话识别准确率和速度未知。",
   "tradeoff": "如果常做需要拆成章节再组合的长片，优先试 Kdenlive 的嵌套时间线。这些说明无法证明哪款在你的电脑上识别中文更准。",
   "next": "用同一段获准使用的 90 秒普通话素材试剪，分别记录首次配置、校对字幕和导出的用时。",
   "comparison": [
     ["先看什么", "Shotcut", "Kdenlive"],
-    ["首次字幕配置", "从语音转文字窗口下载模型", "按插件说明设置 Python 和所选引擎的模型"],
+    ["首次字幕配置", "检查本地兼容模型；需要下载时先更新", "按插件说明设置 Python 和所选引擎的模型"],
     ["何时优先试用", "先把一条短片做完", "按章节反复调整长片"]
   ],
   "sources": [
@@ -52,6 +54,16 @@ For a one-person editing workflow, the choice depends on what costs more time, t
       "url": "https://docs.kdenlive.org/en/getting_started/introduction.html",
       "match": "nested timelines",
       "finding": "Kdenlive 支持嵌套时间线，可以按章节组织较长的项目。"
+    },
+    {
+      "url": "https://shotcut.org/blog/new-release-26.9.27/",
+      "match": "fixes flaws in Shotcut’s network downloads",
+      "finding": "Shotcut 26.9.27 的发行说明确认修复了下载安全问题。"
+    },
+    {
+      "url": "https://shotcut.org/download/",
+      "match": "Current Version: 26.11.15",
+      "finding": "2026-12-26 核查时，官方下载安装页列出的当前版本为 26.11.15。"
     }
   ]
 }
@@ -61,7 +73,7 @@ For a one-person editing workflow, the choice depends on what costs more time, t
 node ./one-big-skill/scripts/one-big-skill.mjs decision choice.json
 ```
 
-The first call returns a local preview. Check that only shotcut.org and docs.kdenlive.org are listed and the three URLs match the chosen pages. If these are authorized, substitute the current fingerprint for `REVIEW_ID` below.
+The first call returns a local preview. Check that only shotcut.org and docs.kdenlive.org are listed and the five URLs match the chosen pages. If these are authorized, substitute the current fingerprint for `REVIEW_ID` below.
 
 ```sh
 node ./one-big-skill/scripts/one-big-skill.mjs decision choice.json --allow-public REVIEW_ID
